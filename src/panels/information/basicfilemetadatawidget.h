@@ -17,7 +17,7 @@
 #include <QString>
 #include <QWidget>
 
-class QFormLayout;
+class QGridLayout;
 
 /**
  * @brief Shows the details of file items in the Information Panel when
@@ -67,6 +67,12 @@ public:
     /** Choosing which details are shown is not supported: does nothing. */
     void setConfigurationMode(ConfigurationMode mode);
 
+    /** The height the rows need at the width the panel has given the widget. */
+    QSize sizeHint() const override;
+
+protected:
+    void resizeEvent(QResizeEvent *event) override;
+
 Q_SIGNALS:
     /** Present for interface compatibility with Baloo::FileMetaDataWidget. */
     void urlActivated(const QUrl &url);
@@ -83,7 +89,8 @@ private:
 private:
     KFileItemList m_items;
     DateFormats m_dateFormat;
-    QFormLayout *m_layout;
+    QGridLayout *m_layout;
+    int m_rowCount;
 
     QFutureWatcher<MetaDataList> *m_extractionWatcher;
 };

@@ -16,8 +16,10 @@
 
 #include <QDateTime>
 #include <QDir>
-#include <QFormLayout>
+#include <QGridLayout>
 #include <QLabel>
+#include <QResizeEvent>
+#include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
 namespace
@@ -68,14 +70,22 @@ BasicFileMetaDataWidget::BasicFileMetaDataWidget(QWidget *parent)
     , m_items()
     , m_dateFormat(DateFormats::LongFormat)
     , m_layout(nullptr)
+    , m_rowCount(0)
     , m_extractionWatcher(nullptr)
 {
-    m_layout = new QFormLayout(this);
+    // A grid keeps each label on the first line of its value, also when
+    // the value wraps to several lines. The stretch below the grid keeps
+    // the rows together at the top.
+    QVBoxLayout *topLayout = new QVBoxLayout(this);
+    topLayout->setContentsMargins(0, 0, 0, 0);
+
+    m_layout = new QGridLayout();
     m_layout->setContentsMargins(0, 0, 0, 0);
-    m_layout->setLabelAlignment(Qt::AlignRight | Qt::AlignTop);
-    m_layout->setFormAlignment(Qt::AlignHCenter | Qt::AlignTop);
-    m_layout->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
-    m_layout->setRowWrapPolicy(QFormLayout::DontWrapRows);
+    m_layout->setColumnStretch(0, 0);
+    m_layout->setColumnStretch(1, 1);
+
+    topLayout->addLayout(m_layout);
+    topLayout->addStretch(1);
 }
 
 BasicFileMetaDataWidget::~BasicFileMetaDataWidget()
@@ -115,6 +125,28 @@ void BasicFileMetaDataWidget::setConfigurationMode(ConfigurationMode mode)
     Q_UNUSED(mode)
 }
 
+QSize BasicFileMetaDataWidget::sizeHint() const
+{
+    // The values wrap to the width the Information Panel gives this widget
+    // and have no preferred width of their own. The default size hint would
+    // assume a very narrow widget and so report a height that is far too
+    // large, which makes the panel scroll over empty space.
+    const QSize hint = QWidget::sizeHint();
+    if (layout() && layout()->hasHeightForWidth() && width() > 0) {
+        return QSize(hint.width(), layout()->heightForWidth(width()));
+    }
+    return hint;
+}
+
+void BasicFileMetaDataWidget::resizeEvent(QResizeEvent *event)
+{
+    if (event->size().width() != event->oldSize().width()) {
+        // The size hint depends on the width
+        updateGeometry();
+    }
+    QWidget::resizeEvent(event);
+}
+
 void BasicFileMetaDataWidget::rebuild()
 {
     // Drop the result of an extraction that was started for the previous items.
@@ -124,9 +156,11 @@ void BasicFileMetaDataWidget::rebuild()
         m_extractionWatcher = nullptr;
     }
 
-    while (m_layout->rowCount() > 0) {
-        m_layout->removeRow(0);
+    while (QLayoutItem *layoutItem = m_layout->takeAt(0)) {
+        delete layoutItem->widget();
+        delete layoutItem;
     }
+    m_rowCount = 0;
 
     if (m_items.count() == 1) {
         const KFileItem item = m_items.first();
@@ -139,14 +173,17 @@ void BasicFileMetaDataWidget::rebuild()
     }
 }
 
-void BasicFileMetaDataWidget::addRow(const QString &label, const QString &value)
+void BasicFileMetaDataWidget::addRow(const QString &label, const QString &rawValue)
 {
+    // Metadata such as image comments can end with line breaks.
+    const QString value = rawValue.trimmed();
     if (value.isEmpty()) {
         return;
     }
 
     QLabel *labelWidget = new QLabel(i18nc("@label a detail of a file, e.g. 'Size:'", "%1:", label), this);
     labelWidget->setForegroundRole(QPalette::PlaceholderText);
+    labelWidget->setAlignment(Qt::AlignRight | Qt::AlignTop);
 
     QLabel *valueWidget = new QLabel(value, this);
     valueWidget->setTextFormat(Qt::PlainText);
@@ -161,7 +198,9 @@ void BasicFileMetaDataWidget::addRow(const QString &label, const QString &value)
     policy.setHeightForWidth(true);
     valueWidget->setSizePolicy(policy);
 
-    m_layout->addRow(labelWidget, valueWidget);
+    m_layout->addWidget(labelWidget, m_rowCount, 0, Qt::AlignRight | Qt::AlignTop);
+    m_layout->addWidget(valueWidget, m_rowCount, 1);
+    ++m_rowCount;
 }
 
 void BasicFileMetaDataWidget::addSingleItemRows(const KFileItem &item)
