@@ -10,6 +10,7 @@
 #include "dolphin_detailsmodesettings.h"
 #include "dolphin_generalsettings.h"
 #include "dolphinitemlistview.h"
+#include "windowsrecyclebin.h"
 #include "dolphinnewfilemenuobserver.h"
 #include "draganddrophelper.h"
 #ifndef QT_NO_ACCESSIBILITY
@@ -947,10 +948,28 @@ void DolphinView::renameSelectedItems()
 
 void DolphinView::trashSelectedItems()
 {
-    const QList<QUrl> list = simplifiedSelectedUrls();
-
     using Iface = KIO::AskUserActionInterface;
-    auto *trashJob = new KIO::DeleteOrTrashJob(list, Iface::Trash, Iface::DefaultConfirmation, this);
+
+    // On Windows, files on drives without a Recycle Bin (network drives,
+    // removable media) would be deleted for good without a question. Like
+    // Windows Explorer, ask whether they should be deleted permanently.
+    // On the other systems all files are "recyclable".
+    const WindowsRecycleBin::SplitUrls urls = WindowsRecycleBin::split(simplifiedSelectedUrls());
+
+    if (!urls.permanent.isEmpty()) {
+        auto *deleteJob = new KIO::DeleteOrTrashJob(urls.permanent, Iface::Delete, Iface::ForceConfirmation, this);
+        // Auto*Warning*Handling, errors are put in a KMessageWidget by us in slotDeleteFileFinished.
+        deleteJob->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoWarningHandlingEnabled, this));
+        connect(deleteJob, &KJob::result, this, &DolphinView::slotDeleteFileFinished);
+        m_selectNextItem = true;
+        deleteJob->start();
+    }
+
+    if (urls.recyclable.isEmpty()) {
+        return;
+    }
+
+    auto *trashJob = new KIO::DeleteOrTrashJob(urls.recyclable, Iface::Trash, Iface::DefaultConfirmation, this);
     // Auto*Warning*Handling, errors are put in a KMessageWidget by us in slotTrashFileFinished.
     trashJob->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoWarningHandlingEnabled, this));
     connect(trashJob, &KJob::result, this, &DolphinView::slotTrashFileFinished);

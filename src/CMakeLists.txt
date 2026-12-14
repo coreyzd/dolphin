@@ -116,6 +116,7 @@ target_sources(dolphinprivate PRIVATE
     views/dolphinnewfilemenuobserver.cpp
     views/dolphinremoteencoding.cpp
     views/dolphinview.cpp
+    views/windowsrecyclebin.cpp
     views/dolphinviewactionhandler.cpp
     views/draganddrophelper.cpp
     views/versioncontrol/updateitemstatesthread.cpp
@@ -172,6 +173,7 @@ target_sources(dolphinprivate PRIVATE
     views/dolphinnewfilemenuobserver.h
     views/dolphinremoteencoding.h
     views/dolphinview.h
+    views/windowsrecyclebin.h
     views/dolphinviewactionhandler.h
     views/draganddrophelper.h
     views/versioncontrol/updateitemstatesthread.h

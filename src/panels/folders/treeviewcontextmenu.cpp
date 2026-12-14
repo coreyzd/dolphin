@@ -9,6 +9,7 @@
 
 #include "folderspanel.h"
 #include "global.h"
+#include "views/windowsrecyclebin.h"
 
 #include <KConfigGroup>
 #include <KFileItemListProperties>
@@ -188,6 +189,15 @@ void TreeViewContextMenu::rename()
 void TreeViewContextMenu::moveToTrash()
 {
     using Iface = KIO::AskUserActionInterface;
+
+    // On Windows a folder on a drive without a Recycle Bin would be deleted
+    // for good without a question: ask, like Windows Explorer does.
+    if (WindowsRecycleBin::deletesPermanently(m_fileItem.url())) {
+        auto *deleteJob = new KIO::DeleteOrTrashJob(QList{m_fileItem.url()}, Iface::Delete, Iface::ForceConfirmation, m_parent);
+        deleteJob->start();
+        return;
+    }
+
     auto *deleteJob = new KIO::DeleteOrTrashJob(QList{m_fileItem.url()}, Iface::Trash, Iface::DefaultConfirmation, m_parent);
     deleteJob->start();
 }
