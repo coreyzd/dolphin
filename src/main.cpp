@@ -36,6 +36,10 @@
 #include <QCommandLineParser>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
+#ifdef Q_OS_WIN
+#include <QEvent>
+#include <QFontDatabase>
+#endif
 #include <QSessionManager>
 #include <QTimer>
 
@@ -86,6 +90,94 @@ private:
 
 constexpr auto dolphinTranslationDomain{"dolphin"};
 
+#ifdef Q_OS_WIN
+/**
+ * Makes Roboto the font of the user interface on Windows.
+ *
+ * Qt takes the fonts of the user interface from Windows (Segoe UI) and
+ * there is no setting to choose another one. Roboto is embedded in the
+ * executable (see src/CMakeLists.txt), so it does not have to be
+ * installed. The size is WindowsUiFontPointSize instead of the one of
+ * Windows (9 pt).
+ *
+ * Setting the application font also drops the separate fonts that Qt
+ * keeps for menus, item views, tooltips and so on, so everything uses
+ * it. Qt takes those separate fonts from Windows again whenever the
+ * application style is set and whenever Windows changes its theme, so
+ * this has to be called after the style is set up, and
+ * WindowsApplicationFontKeeper calls it again when needed.
+ *
+ * Code that asks for a font of the system directly has to use
+ * DolphinUiFont::systemFont() instead (dolphinuifont.h).
+ */
+constexpr qreal WindowsUiFontPointSize = 11.0;
+
+static void setWindowsApplicationFont()
+{
+    static bool fontsLoaded = false;
+    static bool fontsAvailable = false;
+
+    if (!fontsLoaded) {
+        fontsLoaded = true;
+
+        const QString files[] = {
+            QStringLiteral(":/dolphin/fonts/Roboto-Regular.ttf"),
+            QStringLiteral(":/dolphin/fonts/Roboto-Bold.ttf"),
+            QStringLiteral(":/dolphin/fonts/Roboto-Italic.ttf"),
+            QStringLiteral(":/dolphin/fonts/Roboto-BoldItalic.ttf"),
+        };
+
+        // The regular style is the one that is needed.
+        fontsAvailable = QFontDatabase::addApplicationFont(files[0]) >= 0;
+        if (fontsAvailable) {
+            for (int i = 1; i < 4; ++i) {
+                QFontDatabase::addApplicationFont(files[i]);
+            }
+        }
+    }
+
+    if (!fontsAvailable) {
+        return;
+    }
+
+    QFont font = QApplication::font();
+    font.setFamily(QStringLiteral("Roboto"));
+    font.setPointSizeF(WindowsUiFontPointSize);
+    QApplication::setFont(font);
+}
+/**
+ * Sets the application font again after Qt has taken the fonts for
+ * menus, item views and so on from Windows once more. That happens when
+ * the application style is changed and when Windows changes its theme
+ * (light or dark mode, accent color, font settings).
+ */
+class WindowsApplicationFontKeeper : public QObject
+{
+public:
+    using QObject::QObject;
+
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if ((event->type() == QEvent::ThemeChange || event->type() == QEvent::StyleChange) && !m_checkPending) {
+            m_checkPending = true;
+            // Not now: Qt is still in the middle of the change.
+            QTimer::singleShot(0, this, [this]() {
+                m_checkPending = false;
+                // Only if a separate font is back: setting the font makes
+                // every widget update, which must not happen without need.
+                if (QApplication::font("QMenu") != QApplication::font() || QApplication::font("QAbstractItemView") != QApplication::font()) {
+                    setWindowsApplicationFont();
+                }
+            });
+        }
+        return QObject::eventFilter(watched, event);
+    }
+
+private:
+    bool m_checkPending = false;
+};
+#endif
+
 int main(int argc, char **argv)
 {
 #ifndef Q_OS_WIN
@@ -124,6 +216,13 @@ int main(int argc, char **argv)
 #if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
     QApplication::setStyle(QStringLiteral("breeze"));
 #endif
+#endif
+
+#ifdef Q_OS_WIN
+    // After the style: setting a style makes Qt take the fonts for menus,
+    // item views and so on from Windows again.
+    setWindowsApplicationFont();
+    app.installEventFilter(new WindowsApplicationFontKeeper(&app));
 #endif
 
     KLocalizedString::setApplicationDomain(dolphinTranslationDomain);

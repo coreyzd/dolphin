@@ -31,6 +31,7 @@
 #include <QVBoxLayout>
 
 #include "dolphin_informationpanelsettings.h"
+#include "dolphinuifont.h"
 #include "mediawidget.h"
 #include "pixmapviewer.h"
 
@@ -94,7 +95,7 @@ InformationPanelContent::InformationPanelContent(QWidget *parent)
     m_metaDataWidget = new InformationPanelMetaData::Widget(parent);
     m_metaDataWidget->setDateFormat(static_cast<InformationPanelMetaData::DateFormats>(InformationPanelSettings::dateFormat()));
     connect(m_metaDataWidget, &InformationPanelMetaData::Widget::urlActivated, this, &InformationPanelContent::urlActivated);
-    m_metaDataWidget->setFont(QFontDatabase::systemFont(QFontDatabase::SmallestReadableFont));
+    m_metaDataWidget->setFont(DolphinUiFont::systemFont(QFontDatabase::SmallestReadableFont));
     m_metaDataWidget->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Minimum);
 
     // Configuration
@@ -351,7 +352,7 @@ bool InformationPanelContent::eventFilter(QObject *obj, QEvent *event)
         break;
 
     case QEvent::FontChange:
-        m_metaDataWidget->setFont(QFontDatabase::systemFont(QFontDatabase::SmallestReadableFont));
+        m_metaDataWidget->setFont(DolphinUiFont::systemFont(QFontDatabase::SmallestReadableFont));
         break;
 
     default:

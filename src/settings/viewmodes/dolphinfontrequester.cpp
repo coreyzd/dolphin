@@ -6,6 +6,8 @@
 
 #include "dolphinfontrequester.h"
 
+#include "dolphinuifont.h"
+
 #include <KLocalizedString>
 
 #include <QComboBox>
@@ -54,7 +56,7 @@ DolphinFontRequester::Mode DolphinFontRequester::mode() const
 
 QFont DolphinFontRequester::currentFont() const
 {
-    return (m_mode == CustomFont) ? m_customFont : QFontDatabase::systemFont(QFontDatabase::GeneralFont);
+    return (m_mode == CustomFont) ? m_customFont : DolphinUiFont::systemFont(QFontDatabase::GeneralFont);
 }
 
 void DolphinFontRequester::setCustomFont(const QFont &font)

@@ -8,6 +8,7 @@
 #include "dolphin_generalsettings.h"
 #include "dolphindebug.h"
 #include "dolphinmainwindow.h"
+#include "dolphinuifont.h"
 #include "views/viewproperties.h"
 
 #include <KActionCollection>
@@ -36,7 +37,7 @@ GeneralViewSettingsPage::GeneralViewSettingsPage(const QUrl &url, QWidget *paren
     // i18n: The information in this sentence contradicts the preceding sentence. That's what the word "still" is communicating.
     // The previous sentence is "Use common display style for all folders".
     QLabel *globalViewPropsLabel = new QLabel(i18nc("@info", "Some special views like search, recent files, or trash will still use a custom display style."));
-    globalViewPropsLabel->setFont(QFontDatabase::systemFont(QFontDatabase::SmallestReadableFont));
+    globalViewPropsLabel->setFont(DolphinUiFont::systemFont(QFontDatabase::SmallestReadableFont));
     globalViewPropsLabel->setWordWrap(true);
     globalViewPropsLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 
@@ -44,7 +45,7 @@ GeneralViewSettingsPage::GeneralViewSettingsPage(const QUrl &url, QWidget *paren
     QLabel *localViewPropsLabel = new QLabel(i18nc("@info",
                                                    "Dolphin will add file system metadata to folders you change view properties for. If that is not possible, "
                                                    "a hidden .directory file is created instead."));
-    localViewPropsLabel->setFont(QFontDatabase::systemFont(QFontDatabase::SmallestReadableFont));
+    localViewPropsLabel->setFont(DolphinUiFont::systemFont(QFontDatabase::SmallestReadableFont));
     localViewPropsLabel->setWordWrap(true);
     localViewPropsLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 
@@ -176,7 +177,7 @@ GeneralViewSettingsPage::GeneralViewSettingsPage(const QUrl &url, QWidget *paren
     m_doubleClickViewCustomActionInfo = new QLabel(i18nc("@label",
                                                          "Use {path} to get the path of the current folder. "
                                                          "Example: dolphin {path}"));
-    m_doubleClickViewCustomActionInfo->setFont(QFontDatabase::systemFont(QFontDatabase::SmallestReadableFont));
+    m_doubleClickViewCustomActionInfo->setFont(DolphinUiFont::systemFont(QFontDatabase::SmallestReadableFont));
     m_doubleClickViewCustomActionInfo->setWordWrap(true);
     m_doubleClickViewCustomActionInfo->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     m_doubleClickViewCustomActionInfo->hide();

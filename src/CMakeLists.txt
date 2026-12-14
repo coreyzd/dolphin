@@ -529,6 +529,24 @@ target_sources(dolphin PRIVATE
     main.cpp
 )
 
+if(WIN32)
+    # Roboto, the font of the user interface on Windows: embedded in the
+    # executable and set as the application font in main.cpp.
+    #
+    # Do not install these into <Qt libraries>/fonts instead: that folder is
+    # for the thumbnail worker (see thumbnailers/fonts), and "Roboto" would
+    # become the font of all text previews there.
+    qt6_add_resources(dolphin "dolphin_windows_fonts"
+        PREFIX "/dolphin/fonts"
+        BASE "fonts/roboto"
+        FILES
+            fonts/roboto/Roboto-Regular.ttf
+            fonts/roboto/Roboto-Bold.ttf
+            fonts/roboto/Roboto-Italic.ttf
+            fonts/roboto/Roboto-BoldItalic.ttf
+    )
+endif()
+
 if(FLATPAK)
     target_compile_definitions(dolphin PRIVATE FLATPAK)
 endif()

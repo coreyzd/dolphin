@@ -44,3 +44,6 @@ add_subdirectory(blend)
 # AutoCAD drawings (DWG): the preview image that is stored in the drawing.
 message(STATUS "Building the DWG thumbnailer")
 add_subdirectory(dwg)
+
+# Fonts that the thumbnail worker needs to draw the previews of text files.
+add_subdirectory(fonts)
