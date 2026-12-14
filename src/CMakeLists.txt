@@ -653,6 +653,10 @@ endif()
 if(WIN32)
     # Thumbnail plugins for file types without a thumbnailer on Windows
     add_subdirectory(thumbnailers)
+
+    # The KIO worker behind Dolphin's search, which kio-extras does not
+    # build on Windows
+    add_subdirectory(kioworkers/filenamesearch)
 endif()
 
 ########### install files ###############
