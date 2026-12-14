@@ -1,0 +1,10 @@
+{
+    "CacheThumbnail": true,
+    "KPlugin": {
+        "EnabledByDefault": true,
+        "MimeTypes": [
+            "application/pdf"
+        ],
+        "Name": "PDF Documents"
+    }
+}

@@ -632,6 +632,11 @@ if(NOT WIN32)
     install( FILES settings/contextmenu/servicemenu.knsrc DESTINATION ${KDE_INSTALL_KNSRCDIR} )
 endif()
 
+if(WIN32)
+    # Thumbnail plugins for file types without a thumbnailer on Windows
+    add_subdirectory(thumbnailers)
+endif()
+
 ########### install files ###############
 
 install( PROGRAMS org.kde.dolphin.desktop DESTINATION ${KDE_INSTALL_APPDIR} )

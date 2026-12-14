@@ -1,0 +1,10 @@
+{
+    "CacheThumbnail": true,
+    "KPlugin": {
+        "EnabledByDefault": true,
+        "MimeTypes": [
+            "application/x-blender"
+        ],
+        "Name": "Blender Files"
+    }
+}
