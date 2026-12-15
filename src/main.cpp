@@ -40,6 +40,10 @@
 #include <QEvent>
 #include <QFontDatabase>
 #endif
+
+#ifdef Q_OS_WIN
+#include "windowsaccentcolors.h"
+#endif
 #include <QSessionManager>
 #include <QTimer>
 
@@ -223,6 +227,10 @@ int main(int argc, char **argv)
     // item views and so on from Windows again.
     setWindowsApplicationFont();
     app.installEventFilter(new WindowsApplicationFontKeeper(&app));
+
+    // Uses the accent color of Windows in KDE's color scheme, from the
+    // moment on that KDE has set one up (the main window does that).
+    auto *windowsAccentColors = new WindowsAccentColors(&app);
 #endif
 
     KLocalizedString::setApplicationDomain(dolphinTranslationDomain);
@@ -354,6 +362,12 @@ int main(int argc, char **argv)
     }
 
     DolphinMainWindow *mainWindow = new DolphinMainWindow();
+
+#ifdef Q_OS_WIN
+    // The main window has set up KDE's color scheme. Put the accent color
+    // in now, before the window is shown and the first icons are loaded.
+    windowsAccentColors->update();
+#endif
 
     if (openFiles) {
         mainWindow->openFiles(urls, splitView);

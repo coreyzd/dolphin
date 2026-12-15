@@ -432,6 +432,16 @@ target_sources(dolphinstatic PRIVATE
     global.h
 )
 
+if(WIN32)
+    # The accent color of Windows in KDE's color scheme (see main.cpp)
+    target_sources(dolphinstatic PRIVATE
+        windowsaccentcolors.cpp
+        windowsaccentcolors.h
+        windowsaccentscheme.cpp
+        windowsaccentscheme.h
+    )
+endif()
+
 if(HAVE_INFORMATION_PANEL)
     target_sources(dolphinstatic PRIVATE
         panels/information/informationpanel.cpp
