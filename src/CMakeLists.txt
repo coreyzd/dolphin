@@ -569,6 +569,7 @@ ecm_add_app_icon(dolphin
         icons/128-apps-org.kde.dolphin.png
         icons/16-apps-org.kde.dolphin.png
         icons/22-apps-org.kde.dolphin.png
+        icons/256-apps-org.kde.dolphin.png
         icons/32-apps-org.kde.dolphin.png
         icons/48-apps-org.kde.dolphin.png
         icons/64-apps-org.kde.dolphin.png
